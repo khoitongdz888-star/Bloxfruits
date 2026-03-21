@@ -55,12 +55,16 @@ local plr = Player
 local Root = HumanoidRootPart
 
 
-Library = loadstring(game:HttpGet("https://raw.githubusercontent.com/hdanhhub/UI/refs/heads/main/ui_BananaHub_final.lua"))()
+local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
 
-Window = Library:CreateWindow({
+local Window = Fluent:CreateWindow({
     Title = "KhoitongDz Hub",
-    Desc = "- Blox Fruit",
-    Image = ""
+    SubTitle = "Blox Fruit",
+    TabWidth = 160,
+    Size = UDim2.fromOffset(580, 460),
+    Acrylic = true,
+    Theme = "Dark",
+    MinimizeKey = Enum.KeyCode.LeftControl
 })
 
 local function makeProxy(obj, callbackHolder)
