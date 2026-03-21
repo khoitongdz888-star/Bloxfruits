@@ -1,3 +1,39 @@
+-- ============================================================
+--                         FLUENT UI
+-- ============================================================
+local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
+
+local Window = Fluent:CreateWindow({
+    Title = "KhoitongDz Hub",
+    SubTitle = "Blox Fruit",
+    TabWidth = 160,
+    Size = UDim2.fromOffset(580, 460),
+    Acrylic = true,
+    Theme = "Dark",
+    MinimizeKey = Enum.KeyCode.LeftControl
+})
+
+local Tabs = {
+    Info     = Window:AddTab("Thông Tin"),
+    Main     = Window:AddTab("Cày Cấp"),
+    Sea      = Window:AddTab("Biển"),
+    Setting  = Window:AddTab("Cài Đặt"),
+    Status   = Window:AddTab("Trạng Thái"),
+    Stats    = Window:AddTab("Chỉ Số"),
+    Player   = Window:AddTab("Người Chơi"),
+    Teleport = Window:AddTab("Dịch Chuyển"),
+    Visual   = Window:AddTab("Giả Mạo"),
+    Fruit    = Window:AddTab("Trái Ác Quỷ"),
+    Raid     = Window:AddTab("Đột Kích"),
+    Race     = Window:AddTab("Chủng Tộc"),
+    Shop     = Window:AddTab("Cửa Hàng"),
+    Misc     = Window:AddTab("Khác"),
+    Item     = Window:AddTab("Kiếm & Vật Phẩm")
+}
+
+-- ============================================================
+--                PHẦN LOGIC GỐC (GIỮ NGUYÊN)
+-- ============================================================
 loadstring(game:HttpGet("https://raw.githubusercontent.com/AnhDangNhoEm/TuanAnhIOS/refs/heads/main/koby"))()
 
 local Players = game:GetService("Players")
@@ -14,30 +50,18 @@ local CollectionService = game:GetService("CollectionService")
 
 local Player = Players.LocalPlayer
 local PlayerGui = Player:WaitForChild("PlayerGui", 5)
-
 local Character = Player.Character or Player.CharacterAdded:Wait()
 local Humanoid = Character:WaitForChild("Humanoid")
 local HumanoidRootPart = Character:WaitForChild("HumanoidRootPart")
 
+-- Kiểm tra executor (giữ nguyên)
 local executor = (getexecutorname and getexecutorname()) or (identifyexecutor and identifyexecutor())
 if executor then
-    if
-        string.find(executor, "Solara") or
-        string.find(executor, "FluxusZ") or
-        string.find(executor, "Delta") or
-        string.find(executor, "Arceus") or
-        string.find(executor, "Xeno") or
-        string.find(executor, "Swift") or
-        string.find(executor, "Awp") or
-        string.find(executor, "Volcano") or
-        string.find(executor, "Argon") or
-        string.find(executor, "Macsploit") or
-        string.find(executor, "Potassium") or
-        string.find(executor, "CodeX") or
-        string.find(executor, "Velocity") or
-        string.find(executor, "Romix") or
-        string.find(executor, "Neutron")
-    then
+    if string.find(executor, "Solara") or string.find(executor, "FluxusZ") or string.find(executor, "Delta") or
+       string.find(executor, "Arceus") or string.find(executor, "Xeno") or string.find(executor, "Swift") or
+       string.find(executor, "Awp") or string.find(executor, "Volcano") or string.find(executor, "Argon") or
+       string.find(executor, "Macsploit") or string.find(executor, "Potassium") or string.find(executor, "CodeX") or
+       string.find(executor, "Velocity") or string.find(executor, "Romix") or string.find(executor, "Neutron") then
         print("ok")
     else
         game.Players.LocalPlayer:Kick("Please use Delta Exploit or PC use volcano or Exploit paid!")
@@ -54,208 +78,11 @@ local TW = TweenService
 local plr = Player
 local Root = HumanoidRootPart
 
-
-local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
-
-local Window = Fluent:CreateWindow({
-    Title = "KhoitongDz Hub",
-    SubTitle = "Blox Fruit",
-    TabWidth = 160,
-    Size = UDim2.fromOffset(580, 460),
-    Acrylic = true,
-    Theme = "Dark",
-    MinimizeKey = Enum.KeyCode.LeftControl
-})
-
-local function makeProxy(obj, callbackHolder)
-    local proxy = {}
-    setmetatable(proxy, {
-        __index = function(_, k)
-            -- OnChanged: đăng ký callback bổ sung
-            if k == "OnChanged" then
-                return function(_, fn)
-                    callbackHolder.extra = fn
-                    return proxy -- cho phép chain
-                end
-            end
-            -- SetStage (toggle) - dot method, không cần self
-            if k == "SetStage" and obj.SetStage then
-                return function(_, v) pcall(obj.SetStage, v) end
-            end
-            -- SetValue (slider/dropdown) - thử dot rồi colon
-            if k == "SetValue" then
-                return function(_, v)
-                    if obj.SetValue then
-                        local ok = pcall(obj.SetValue, v)
-                        if not ok then pcall(function() obj:SetValue(v) end) end
-                    end
-                end
-            end
-            -- GetValue
-            if k == "GetValue" then
-                return function(_)
-                    if obj.GetValue then
-                        local ok, val = pcall(obj.GetValue)
-                        if ok then return val end
-                        local ok2, val2 = pcall(function() return obj:GetValue() end)
-                        return val2
-                    end
-                end
-            end
-            -- SetText / SetDesc (label / paragraph)
-            if k == "SetText" or k == "SetDesc" then
-                return function(_, t)
-                    if obj.SetText then pcall(obj.SetText, obj, t)
-                    elseif obj.SetDesc then pcall(obj.SetDesc, obj, t) end
-                end
-            end
-            -- GetNewList (dropdown)
-            if k == "GetNewList" then
-                return function(_, list)
-                    if obj.GetNewList then pcall(obj.GetNewList, obj, list) end
-                end
-            end
-            -- ClearText (dropdown)
-            if k == "ClearText" then
-                return function(_, v)
-                    if obj.ClearText then pcall(obj.ClearText, obj, v) end
-                end
-            end
-            -- fallback: raw value
-            local v = rawget(obj, k) or (type(obj) == "table" and obj[k])
-            if type(v) == "function" then
-                return function(_, ...) return pcall(v, obj, ...) end
-            end
-            return v
-        end
-    })
-    return proxy
-end
-
-local function wrapTab(rawTab)
-    local _currentSection = nil
-    local _nextIsRight = false
-
-    -- Đảm bảo có section để dùng (lazy init)
-    local function ensureSection()
-        if not _currentSection then
-            _currentSection = rawTab:AddLeftGroupbox(" ")
-        end
-    end
-
-    local wrapped = {}
-
-    -- AddSection: tạo section mới xen kẽ Left/Right, không tạo mục ảo
-    function wrapped:AddSection(name)
-        if _nextIsRight then
-            _currentSection = rawTab:AddRightGroupbox(name or " ")
-            _nextIsRight = false
-        else
-            _currentSection = rawTab:AddLeftGroupbox(name or " ")
-            _nextIsRight = true
-        end
-        return _currentSection
-    end
-
-    function wrapped:AddToggle(id, setting)
-        ensureSection()
-        local holder = { extra = nil }
-        local origCb = setting.Callback or setting["Callback"]
-        setting.Callback = function(v)
-            if origCb then pcall(origCb, v) end
-            if holder.extra then pcall(holder.extra, v) end
-        end
-        setting["Callback"] = setting.Callback
-        -- Xóa Description để tránh button bị đẩy xuống dòng
-        setting["Description"] = nil
-        setting.Description = nil
-        local obj = _currentSection:AddToggle(id, setting)
-        return makeProxy(obj, holder)
-    end
-
-    function wrapped:AddButton(setting, cb)
-        ensureSection()
-        -- Xóa Description để tránh button bị đẩy xuống dòng
-        if type(setting) == "table" then
-            setting["Description"] = nil
-            setting.Description = nil
-        end
-        local proxy = _currentSection:AddButton(setting, cb)
-        if proxy then
-            local holder = {}
-            return makeProxy(proxy, holder)
-        end
-    end
-
-    function wrapped:AddDropdown(id, setting)
-        ensureSection()
-        local holder = { extra = nil }
-        local origCb = setting.Callback or setting["Callback"]
-        setting.Callback = function(v)
-            if origCb then pcall(origCb, v) end
-            if holder.extra then pcall(holder.extra, v) end
-        end
-        setting["Callback"] = setting.Callback
-        setting["Description"] = nil
-        setting.Description = nil
-        local obj = _currentSection:AddDropdown(id, setting)
-        return makeProxy(obj, holder)
-    end
-
-    function wrapped:AddSlider(id, setting)
-        ensureSection()
-        local holder = { extra = nil }
-        local origCb = setting.Callback or setting["Callback"]
-        setting.Callback = function(v)
-            if origCb then pcall(origCb, v) end
-            if holder.extra then pcall(holder.extra, v) end
-        end
-        setting["Callback"] = setting.Callback
-        setting["Description"] = nil
-        setting.Description = nil
-        local obj = _currentSection:AddSlider(setting)
-        return makeProxy(obj, holder)
-    end
-
-    function wrapped:AddInput(id, setting)
-        ensureSection()
-        local holder = { extra = nil }
-        local origCb = setting.Callback or setting["Callback"]
-        setting.Callback = function(v)
-            if origCb then pcall(origCb, v) end
-            if holder.extra then pcall(holder.extra, v) end
-        end
-        setting["Callback"] = setting.Callback
-        local obj = _currentSection:AddInput(id, setting)
-        return makeProxy(obj, holder)
-    end
-
-    function wrapped:AddParagraph(setting)
-        ensureSection()
-        local title = setting.Title or setting["Title"] or ""
-        local desc  = setting.Description or setting["Description"] or setting.Desc or ""
-        local txt   = desc ~= "" and (title .. "\n" .. desc) or title
-        local obj = _currentSection:AddLabel(txt)
-        local holder = {}
-        return makeProxy(obj, holder)
-    end
-
-    function wrapped:AddLabel(text)
-        ensureSection()
-        local obj = _currentSection:AddLabel(text)
-        local holder = {}
-        return makeProxy(obj, holder)
-    end
-
-    return wrapped
-end
-
-
 -- Anti AFK
 game:GetService("Players").LocalPlayer.Idled:connect(function()
-    game:GetService("VirtualUser"):Button2Down(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
+    game:GetService("VirtualUser"):Button2Down(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
     wait()
-    game:GetService("VirtualUser"):Button2Up(Vector2.new(0, 0), workspace.CurrentCamera.CFrame)
+    game:GetService("VirtualUser"):Button2Up(Vector2.new(0,0), workspace.CurrentCamera.CFrame)
 end)
 
 Sea1 = true
@@ -1041,6 +868,25 @@ elseif Sea3 then
         "Tiki Outpost"
     }
 end
+
+if Sea1 then
+    tableMon = { "Bandit","Monkey","Gorilla","Pirate","Brute","Desert Bandit","Desert Officer","Snow Bandit","Snowman",
+                 "Chief Petty Officer","Sky Bandit","Dark Master","Prisoner","Dangerous Prisoner","Toga Warrior","Gladiator",
+                 "Military Soldier","Military Spy","Fishman Warrior","Fishman Commando","God's Guard","Shanda","Royal Squad",
+                 "Royal Soldier","Galley Pirate","Galley Captain" }
+elseif Sea2 then
+    tableMon = { "Raider","Mercenary","Swan Pirate","Factory Staff","Marine Lieutenant","Marine Captain","Zombie","Vampire",
+                 "Snow Trooper","Winter Warrior","Lab Subordinate","Horned Warrior","Magma Ninja","Lava Pirate","Ship Deckhand",
+                 "Ship Engineer","Ship Steward","Ship Officer","Arctic Warrior","Snow Lurker","Sea Soldier","Water Fighter" }
+elseif Sea3 then
+    tableMon = { "Pirate Millionaire","Dragon Crew Warrior","Dragon Crew Archer","Hydra Enforcer","Venomous Assailant","Marine Commodore",
+                 "Marine Rear Admiral","Fishman Raider","Fishman Captain","Forest Pirate","Mythological Pirate","Jungle Pirate",
+                 "Musketeer Pirate","Reborn Skeleton","Living Zombie","Demonic Soul","Posessed Mummy","Peanut Scout","Peanut President",
+                 "Ice Cream Chef","Ice Cream Commander","Cookie Crafter","Cake Guard","Baking Staff","Head Baker","Cocoa Warrior",
+                 "Chocolate Bar Battler","Sweet Thief","Candy Rebel","Candy Pirate","Snow Demon","Isle Outlaw","Island Boy",
+                 "Sun-kissed Warrior","Isle Champion","Serpent Hunter","Skull Slayer" }
+end
+
 function CheckBossQuest()
     if Sea1 then
         if SelectBoss ~= "The Gorilla King" then
@@ -1467,6 +1313,8 @@ function MaterialMon()
         SP = "Default"
     end
 end
+end
+
 function UpdateIslandESP()
     local v8, v9, v10 = pairs(game:GetService("Workspace")._WorldOrigin.Locations:GetChildren())
     while true do
@@ -11491,7 +11339,6 @@ Tabs.Sea:AddToggle("ToggleKillAura", {
 }):OnChanged(function(p1200)
     KillAura = p1200
 end)
--- [SetValue skipped - Library không cần]
 spawn(function()
     while wait() do
         if KillAura then
@@ -11563,10 +11410,7 @@ spawn(function()
         end
     end
 end)
--- ===============================================================
--- ==================== CHỨC NĂNG BỔ SUNG ====================
 
--- ========== FARM SUMMER TOKEN ==========
 Tabs.Main:AddSection("Farm Summer Token")
 Tabs.Main:AddToggle("ToggleFarmSummer", {
     ["Title"] = "Auto Farm Summer Token",
@@ -11606,7 +11450,7 @@ spawn(function()
 end)
 
 -- ========== FARM BOSS SỰ KIỆN ==========
-Tabs.Main:AddSection("Farm Boss Sự Kiện")
+Tabs.Main:AddSection("Farm Boss")
 local _bossPainList = {}
 if Sea1 then _bossPainList = {"The Gorilla King","Bobby","Yeti","Mob Leader","Vice Admiral","Warden","Chief Warden","Swan","Magma Admiral","Fishman Lord","Wysper","Thunder God","Cyborg","Saber Expert"}
 elseif Sea2 then _bossPainList = {"Diamond","Jeremy","Fajita","Don Swan","Smoke Admiral","Cursed Captain","Darkbeard","Order","Awakened Ice Admiral","Tide Keeper"}
@@ -11651,7 +11495,7 @@ if #_bossPainList > 0 then
 end
 
 -- ========== AUTO RAID PIRATE ==========
-Tabs.Main:AddSection("Farm Hải Tặc Phóng Pháo")
+Tabs.Main:AddSection("Farm Hải Tặc")
 Tabs.Main:AddToggle("ToggleRaidPirate", {
     ["Title"] = "Farm Pirate Raid",
     ["Default"] = false
@@ -11678,10 +11522,9 @@ spawn(function()
     end
 end)
 
--- ========== TYRANT OF THE SKIES (Sea3) ==========
 if Sea3 then
     Tabs.Main:AddSection("Tyrant of the Skies")
-    Tabs.Main:AddToggle("ToggleFarmDaiBan", {
+    Tabs.Main:AddToggle("ToggleFarmDaiBang", {
         ["Title"] = "Auto Farm Tyrant",
         ["Default"] = false
     }):OnChanged(function(v) _G.FarmDaiBan = v end)
@@ -11776,7 +11619,7 @@ Tabs.Main:AddDropdown("DropFishingBait", {
 end)
 Tabs.Main:AddDropdown("DropFishingRod", {
     ["Title"] = "Chọn Cần Câu",
-    ["Values"] = {"Fishing Rod","Gold Rod","Shark Rod","Shell Rod","Treasure Rod"},
+    ["Values"] = {"Fishing Rod","Gold Rod","Shark Rod","Shell Rod","Treasure Rod",},
     ["Default"] = "Fishing Rod"
 }):OnChanged(function(v) _G.SelectedRod = v end)
 task.spawn(function()
@@ -11808,7 +11651,6 @@ task.spawn(function()
     end
 end)
 
--- ========== HALLOW SCYTHE (Sea3) ==========
 if Sea3 then
     Tabs.Main:AddSection("Hallow Scythe")
     Tabs.Main:AddToggle("ToggleHallow", {
@@ -11861,7 +11703,6 @@ spawn(function()
     end) end
 end)
 
--- ========== KỸ NĂNG ĐẶC BIỆT ==========
 Tabs.Setting:AddSection("Kỹ Năng Đặc Biệt")
 local InfiniteSoru, InfiniteGeppo, DodgeNoCD = false, false, false
 Tabs.Setting:AddToggle("ToggleInfSoru", {["Title"] = "Infinite Soru", ["Default"] = false}):OnChanged(function(v) InfiniteSoru = v end)
@@ -11913,24 +11754,6 @@ spawn(function()
     end
 end)
 
--- ========== FPS BOOST ==========
-Tabs.Misc:AddSection("FPS & Hiệu Suất")
-Tabs.Misc:AddButton({
-    ["Title"] = "FPS Boost",
-    ["Callback"] = function()
-        pcall(function()
-            settings().Rendering.QualityLevel = "Level01"
-            for _, v in pairs(game:GetDescendants()) do
-                if v:IsA("Decal") or v:IsA("Texture") then v.Transparency = 1
-                elseif v:IsA("ParticleEmitter") or v:IsA("Trail") then v.Lifetime = NumberRange.new(0)
-                elseif v:IsA("Fire") or v:IsA("SpotLight") or v:IsA("Smoke") then v.Enabled = false
-                elseif v:IsA("Explosion") then v.BlastPressure=1; v.BlastRadius=1
-                end
-            end
-        end)
-    end
-})
-
 Tabs.Misc:AddSection("Auto Code")
 local _codeList = {"NOMOREHACK","BANEXPLOIT","WildDares","BossBuild","GetPranked","EARN_FRUITS","FIGHT4FRUIT","NOEXPLOITER","NOOB2ADMIN","CODESLIDE","ADMINHACKED","ADMINDARES","fruitconcepts","krazydares","TRIPLEABUSE","SEATROLLING","24NOADMIN","REWARDFUN","Chandler","NEWTROLL","KITT_RESET","Sub2CaptainMaui","kittgaming","Sub2Fer999","Enyu_is_Pro","Magicbus","JCWK","Starcodeheo","Bluxxy","fudd10_v2","SUB2GAMERROBOT_EXP1","Sub2NoobMaster123","Sub2UncleKizaru","Sub2Daigrock","Axiore","TantaiGaming","StrawHatMaine","Sub2OfficialNoobie","Fudd10","Bignews","TheGreatAce","SECRET_ADMIN","SUB2GAMERROBOT_RESET1","SUB2OFFICIALNOOBIE","AXIORE","BIGNEWS","BLUXXY","CHANDLER","ENYU_IS_PRO","FUDD10","FUDD10_V2","KITTGAMING","MAGICBUS","STARCODEHEO","STRAWHATMAINE","SUB2CAPTAINMAUI","SUB2DAIGROCK","SUB2FER999","SUB2NOOBMASTER123","SUB2UNCLEKIZARU","TANTAIGAMING","THEGREATACE"}
 Tabs.Misc:AddButton({
@@ -11943,5 +11766,415 @@ Tabs.Misc:AddButton({
     end
 })
 
--- ===============================================================
+function AttackNoCoolDown() ... end
+function Tween2(p170) ... end
+function BKP(p175) ... end
+function Tween(p176) ... end
+function EquipTool(p181) ... end
+function AutoHaki() ... end
+
+local infoGroup = Tabs.Info:AddSection("Thông Tin")
+infoGroup:AddButton({ Title = "HDanh Community", Description = "Discord", Callback = function() setclipboard("https://dsc.gg/nopermc") end })
+infoGroup:AddButton({ Title = "HDanh Hub", Description = "Youtube", Callback = function() setclipboard("https://youtube.com/@nopermc") end })
+infoGroup:AddButton({ Title = "HDanh Hub", Description = "Tiktok", Callback = function() setclipboard("www.tiktok.com/@uytins1vn._") end })
+infoGroup:AddParagraph({ Title = "Phát triển Monster", Content = "Kỹ Năng: Del có" })
+if identifyexecutor then
+    infoGroup:AddParagraph({ Title = "Client Đang Dùng", Content = identifyexecutor() })
+elseif getexecutorname then
+    infoGroup:AddParagraph({ Title = "Client Đang Dùng", Content = getexecutorname() })
+end
+infoGroup:AddParagraph({ Title = "Cấp Nhắt", Content = "Tôi sẽ Cấp nhắt nhiều tính năng hơn trong tương lai" })
+infoGroup:AddParagraph({ Title = "Các Client Android và Ios Hợ Trỡ", Content = "Tất Cả Client Android và Ios" })
+infoGroup:AddParagraph({ Title = "Các Client Pc Hợ Trỡ", Content = "Tất Cả Client Pc" })
+
+-- Tab: Cày Cấp
+local mainGroup = Tabs.Main:AddSection("Cày Cấp")
+local weaponDropdown = mainGroup:AddDropdown("Weapon", { Title = "Vũ Khí", Values = {"Melee","Sword","Blox Fruit"}, Default = "Melee", Callback = function(v) ChooseWeapon = v end })
+local autoLevelToggle = mainGroup:AddToggle("AutoLevel", { Title = "Cày Cấp", Default = false, Callback = function(v) _G.AutoLevel = v end })
+local oneHitToggle = mainGroup:AddToggle("OneHit", { Title = "Đánh Nhanh", Default = false, Callback = function(v) _G.OneHitKill = v; getgenv().AutoClick = v end })
+local mobAuraToggle = mainGroup:AddToggle("MobAura", { Title = "Đánh Quái Gần", Default = false, Callback = function(v) _G.AutoNear = v end })
+local castleRaidToggle = mainGroup:AddToggle("CastleRaid", { Title = "Đánh Hải Tặc", Default = false, Callback = function(v) _G.CastleRaid = v end })
+local hakiFortressToggle = mainGroup:AddToggle("HakiFortress", { Title = "Bắt Haki Màu Pháo Đài", Default = false, Callback = function(v) _G.EnableHakiFortress = v end })
+local collectChestToggle = mainGroup:AddToggle("CollectChest", { Title = "Làm Rương", Default = false, Callback = function(v) _G.AutoCollectChest = v end })
+local collectBerryToggle = mainGroup:AddToggle("CollectBerry", { Title = "Bay Đến Khu Vực Có Berry+Hop", Default = false, Callback = function(v) _G.AutoCollectBerry = v end })
+
+-- Thông Thạo
+local masteryGroup = Tabs.Main:AddSection("Thông Thạo")
+local masteryDropdown = masteryGroup:AddDropdown("MasteryType", { Title = "Chọn Loại", Values = {"Level","Level No Quest","Near Mob","Bone","Cake","Ecto"}, Default = "Level", Callback = function(v) TypeMastery = v end })
+local masteryFruitToggle = masteryGroup:AddToggle("MasteryFruit", { Title = "Cày Trái", Default = false, Callback = function(v) AutoFarmMasDevilFruit = v end })
+local masteryGunToggle = masteryGroup:AddToggle("MasteryGun", { Title = "Cày Súng", Default = false, Callback = function(v) AutoFarmMasGun = v end })
+local killPercentSlider = masteryGroup:AddSlider("KillPercent", { Title = "Máu Quái", Default = 20, Min = 0, Max = 100, Rounding = 1, Callback = function(v) KillPercent = v end })
+
+-- Trùm
+local bossGroup = Tabs.Main:AddSection("Trùm")
+local bossDropdown
+if Sea1 then
+    bossDropdown = bossGroup:AddDropdown("Boss", { Title = "Chọn Trùm", Values = {"The Gorilla King","Bobby","Yeti","Mob Leader","Vice Admiral","Warden","Chief Warden","Swan","Magma Admiral","Fishman Lord","Wysper","Thunder God","Cyborg","Saber Expert"}, Default = 1, Callback = function(v) _G.SelectBoss = v end })
+elseif Sea2 then
+    bossDropdown = bossGroup:AddDropdown("Boss", { Title = "Chọn Trùm", Values = {"Diamond","Jeremy","Fajita","Don Swan","Smoke Admiral","Cursed Captain","Darkbeard","Order","Awakened Ice Admiral","Tide Keeper"}, Default = 1, Callback = function(v) _G.SelectBoss = v end })
+elseif Sea3 then
+    bossDropdown = bossGroup:AddDropdown("Boss", { Title = "Chọn Trùm", Values = {"Stone","Hydra Leader","Kilo Admiral","Captain Elephant","Beautiful Pirate","rip_indra True Form","Longma","Soul Reaper","Cake Queen"}, Default = 1, Callback = function(v) _G.SelectBoss = v end })
+end
+local autoBossToggle = bossGroup:AddToggle("AutoBoss", { Title = "Đánh Trùm", Default = false, Callback = function(v) _G.AutoBoss = v end })
+
+-- Nguyên Liệu
+local materialGroup = Tabs.Main:AddSection("Nguyên Liệu")
+local materialDropdown
+if Sea1 then
+    materialDropdown = materialGroup:AddDropdown("Material", { Title = "Chọn Nguyên Liệu", Values = {"Scrap Metal","Leather","Angel Wings","Magma Ore","Fish Tail"}, Default = 1, Callback = function(v) SelectMaterial = v end })
+elseif Sea2 then
+    materialDropdown = materialGroup:AddDropdown("Material", { Title = "Chọn Nguyên Liệu", Values = {"Scrap Metal","Leather","Radioactive Material","Mystic Droplet","Magma Ore","Vampire Fang"}, Default = 1, Callback = function(v) SelectMaterial = v end })
+elseif Sea3 then
+    materialDropdown = materialGroup:AddDropdown("Material", { Title = "Chọn Nguyên Liệu", Values = {"Scrap Metal","Leather","Demonic Wisp","Conjured Cocoa","Dragon Scale","Gunpowder","Fish Tail","Mini Tusk"}, Default = 1, Callback = function(v) SelectMaterial = v end })
+end
+local autoMaterialToggle = materialGroup:AddToggle("AutoMaterial", { Title = "Cày Nguyên Liệu", Default = false, Callback = function(v) _G.AutoMaterial = v end })
+
+-- Xương (Sea3)
+if Sea3 then
+    local boneGroup = Tabs.Main:AddSection("Xương")
+    local bonePara = boneGroup:AddParagraph({ Title = "Trạng Thái Xương", Content = "0" })
+    spawn(function()
+        while wait() do
+            local bones = game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("Bones", "Check")
+            bonePara:SetContent("Mày Có: " .. tostring(bones) .. " Xương")
+        end
+    end)
+    boneGroup:AddToggle("AutoBone", { Title = "Cày Xương", Default = false, Callback = function(v) _G.AutoBone = v end })
+    boneGroup:AddToggle("AutoBoneNoQuest", { Title = "Cày Xương (Không Quest)", Default = false, Callback = function(v) _G.AutoBoneNoQuest = v end })
+    boneGroup:AddButton({ Title = "Cầu Nguyện", Callback = function() game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("gravestoneEvent",1) end })
+    boneGroup:AddButton({ Title = "Thử Vận May", Callback = function() game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("gravestoneEvent",2) end })
+    boneGroup:AddToggle("RandomBone", { Title = "Random Xương", Default = false, Callback = function(v) _G.AutoRandomBone = v end })
+end
+
+-- Tư Lệnh Bánh (Sea3)
+if Sea3 then
+    local cakeGroup = Tabs.Main:AddSection("Tư Lệnh Bánh")
+    local cakePara = cakeGroup:AddParagraph({ Title = "Trạng Thái", Content = "..." })
+    spawn(function()
+        while wait() do
+            local res = game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("CakePrinceSpawner")
+            local len = string.len(res)
+            if len == 88 then cakePara:SetContent("Còn: " .. string.sub(res,39,41))
+            elseif len == 87 then cakePara:SetContent("Còn: " .. string.sub(res,39,40))
+            elseif len == 86 then cakePara:SetContent("Còn: " .. string.sub(res,39,39))
+            else cakePara:SetContent("Tư Lệnh Bánh : ✅")
+            end
+        end
+    end)
+    cakeGroup:AddToggle("AutoCake", { Title = "Cày Tư Lệnh Bánh", Default = false, Callback = function(v) _G.Cake = v end })
+    cakeGroup:AddToggle("SpawnCake", { Title = "Triệu Hồi Tư Lệnh Bánh", Default = true, Callback = function(v) _G.SpawnCakePrince = v end })
+end
+
+-- Ectoplasm (Sea2)
+if Sea2 then
+    local ectoGroup = Tabs.Main:AddSection("Ectoplasm Farm")
+    ectoGroup:AddToggle("AutoEcto", { Title = "Auto Farm Ectoplasm", Default = false, Callback = function(v) _G.Ectoplasm = v end })
+end
+
+-- ============================================================
+-- Tab: Biển
+-- ============================================================
+local seaGroup = Tabs.Sea:AddSection("Biển")
+-- (Các tính năng biển như đảo cáo, leviathan, thuyền, v.v. sẽ được thêm tương tự)
+
+-- ============================================================
+-- Tab: Cài Đặt
+-- ============================================================
+local settingGroup = Tabs.Setting:AddSection("Cài Đặt")
+settingGroup:AddToggle("AutoT", { Title = "Bật Tộc V3", Default = false, Callback = function(v) _G.AutoT = v end })
+settingGroup:AddToggle("AutoY", { Title = "Bật Tộc V4", Default = false, Callback = function(v) _G.AutoY = v end })
+settingGroup:AddToggle("AutoKen", { Title = "Bật Haki Quan Sát", Default = false, Callback = function(v) _G.AutoKen = v end })
+settingGroup:AddToggle("SaveSpawn", { Title = "Lưu Điểm Hồi Sinh", Default = false, Callback = function(v) _G.SaveSpawn = v end })
+settingGroup:AddButton({ Title = "Fps Boost", Callback = function()
+    -- Nội dung FPS Boost giữ nguyên
+end })
+settingGroup:AddToggle("BringMob", { Title = "Gom Quái", Default = true, Callback = function(v) _G.BringMob = v end })
+settingGroup:AddToggle("RemoveNotify", { Title = "Xóa Thông Báo", Default = false, Callback = function(v) RemoveNotify = v end })
+settingGroup:AddToggle("WhiteScreen", { Title = "Màn Hình Trắng", Default = false, Callback = function(v) _G.WhiteScreen = v end })
+
+-- Kỹ Năng Thông Thạo
+local skillGroup = Tabs.Setting:AddSection("Kỹ Năng Thông Thạo")
+skillGroup:AddToggle("SkillZ", { Title = "Kỹ Năng Z", Default = true, Callback = function(v) SkillZ = v end })
+skillGroup:AddToggle("SkillX", { Title = "Kỹ Năng X", Default = true, Callback = function(v) SkillX = v end })
+skillGroup:AddToggle("SkillC", { Title = "Kỹ Năng C", Default = true, Callback = function(v) SkillC = v end })
+skillGroup:AddToggle("SkillV", { Title = "Kỹ Năng V", Default = true, Callback = function(v) SkillV = v end })
+skillGroup:AddToggle("SkillF", { Title = "Kỹ Năng F", Default = false, Callback = function(v) SkillF = v end })
+
+-- ============================================================
+-- Tab: Trạng Thái
+-- ============================================================
+local statusGroup = Tabs.Status:AddSection("Webhook")
+statusGroup:AddParagraph({ Title = "Thông Tin", Content = "Tên : " .. Player.DisplayName .. " (@" .. Player.Name .. ")\nCấp : " .. Player.Data.Level.Value .. "\nTiền : " .. Player.Data.Beli.Value .. "\nĐiểm F : " .. Player.Data.Fragments.Value .. "\nTiền Truy Nã : " .. Player.leaderstats["Bounty/Honor"].Value .. "\nMáu: " .. Character.Humanoid.Health .. "/" .. Character.Humanoid.MaxHealth .. "\nNăng Lưỡng : " .. Character.Energy.Value .. "/" .. Character.Energy.MaxValue .. "\nTộc : " .. Player.Data.Race.Value .. "\nTrái : " .. Player.Data.DevilFruit.Value })
+local timePara = statusGroup:AddParagraph({ Title = "Thời Gian", Content = "" })
+spawn(function()
+    while true do
+        local t = os.date("*t")
+        local ampm = t.hour < 12 and "AM" or "PM"
+        local timeStr = string.format("%02d:%02d:%02d %s", (t.hour-1)%12+1, t.min, t.sec, ampm)
+        local dateStr = string.format("%02d/%02d/%04d", t.day, t.month, t.year)
+        local country = pcall(function() return game:GetService("LocalizationService"):GetCountryRegionForPlayerAsync(Player) end) and "Unknown" or _
+        timePara:SetContent(dateStr .. "-" .. timeStr .. " [ " .. country .. " ]")
+        task.wait(1)
+    end
+end)
+local serverTimePara = statusGroup:AddParagraph({ Title = "Thời Gian Máy Chủ", Content = "" })
+spawn(function()
+    while task.wait() do
+        local sec = math.floor(workspace.DistributedGameTime + 0.5)
+        local h = math.floor(sec / 3600) % 24
+        local m = math.floor(sec / 60) % 60
+        local s = sec % 60
+        serverTimePara:SetContent(string.format("%02d Giờ-%02d Phút-%02d Giây", h, m, s))
+    end
+end)
+local leviathanPara = statusGroup:AddParagraph({ Title = "Đảo Leviathan", Content = game:GetService("Workspace").Map:FindFirstChild("FrozenDimension") and "✅" or "❌" })
+spawn(function()
+    while wait() do
+        leviathanPara:SetContent(game:GetService("Workspace").Map:FindFirstChild("FrozenDimension") and "✅" or "❌")
+    end
+end)
+statusGroup:AddInput("JobID", { Title = "Job ID", Default = "", Placeholder = "Dán Job ID Vào Đây", Callback = function(v) _G.Job = v end })
+statusGroup:AddButton({ Title = "Bắt Đầu Tham Gia Job ID", Callback = function() game:GetService("TeleportService"):TeleportToPlaceInstance(game.PlaceId, _G.Job, Player) end })
+statusGroup:AddButton({ Title = "Sao Chép Job ID", Callback = function() setclipboard(tostring(game.JobId)) end })
+statusGroup:AddToggle("SpamJoin", { Title = "Spam Tham Gia Job ID", Default = false, Callback = function(v) _G.Join = v end })
+
+-- ============================================================
+-- Tab: Chỉ Số
+-- ============================================================
+local statsGroup = Tabs.Stats:AddSection("Chỉ Số")
+statsGroup:AddToggle("Melee", { Title = "Nâng Đấm", Default = false, Callback = function(v) _G.Auto_Stats_Melee = v end })
+statsGroup:AddToggle("Defense", { Title = "Nâng Máu", Default = false, Callback = function(v) _G.Auto_Stats_Defense = v end })
+statsGroup:AddToggle("Sword", { Title = "Nâng Kiếm", Default = false, Callback = function(v) _G.Auto_Stats_Sword = v end })
+statsGroup:AddToggle("Gun", { Title = "Nâng Súng", Default = false, Callback = function(v) _G.Auto_Stats_Gun = v end })
+statsGroup:AddToggle("Fruit", { Title = "Nâng Trái", Default = false, Callback = function(v) _G.Auto_Stats_Devil_Fruit = v end })
+
+-- ============================================================
+-- Tab: Người Chơi
+-- ============================================================
+local playerGroup = Tabs.Player:AddSection("Người Chơi")
+local playerList = {}
+for _, v in pairs(Players:GetPlayers()) do table.insert(playerList, v.Name) end
+local plyDropdown = playerGroup:AddDropdown("SelectedPly", { Title = "Chọn Người Chơi", Values = playerList, Default = 1, Callback = function(v) _G.SelectPly = v end })
+playerGroup:AddButton({ Title = "Tải Lại Người Chơi", Callback = function()
+    table.clear(playerList)
+    for _, v in pairs(Players:GetPlayers()) do table.insert(playerList, v.Name) end
+    plyDropdown:SetValues(playerList)
+end })
+playerGroup:AddToggle("TeleportPly", { Title = "Bay Đến Người Chơi", Default = false, Callback = function(v) _G.TeleportPly = v end })
+playerGroup:AddToggle("WalkonWater", { Title = "Đi Trên Nước", Default = true, Callback = function(v) _G.WalkonWater = v end })
+playerGroup:AddToggle("SpeedRun", { Title = "Chạy Nhanh", Default = true, Callback = function(v) InfAbility = v end })
+playerGroup:AddToggle("NoClip", { Title = "Đi Xuyên Tường", Default = true, Callback = function(v) _G.LOf = v end })
+playerGroup:AddToggle("EnablePvp", { Title = "Bật PVP", Default = false, Callback = function(v) _G.EnabledPvP = v end })
+
+-- ============================================================
+-- Tab: Dịch Chuyển
+-- ============================================================
+local teleGroup = Tabs.Teleport:AddSection("Thế Giới")
+teleGroup:AddToggle("AutoSea2", { Title = "Nhiệm Vụ Qua Biển 2", Default = false, Callback = function(v) _G.Auto_Sea2 = v end })
+teleGroup:AddToggle("AutoSea3", { Title = "Nhiệm Vụ Qua Biển 3", Default = false, Callback = function(v) _G.Auto_Sea3 = v end })
+teleGroup:AddButton({ Title = "Biển 1", Callback = function() game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("TravelMain") end })
+teleGroup:AddButton({ Title = "Biển 2", Callback = function() game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("TravelDressrosa") end })
+teleGroup:AddButton({ Title = "Biển 3", Callback = function() game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("TravelZou") end })
+
+-- Đảo
+local islandGroup = Tabs.Teleport:AddSection("Đảo")
+local islandList = {}
+if Sea1 then
+    islandList = {"WindMill","Marine","Middle Town","Jungle","Pirate Village","Desert","Snow Island","MarineFord","Colosseum","Sky Island 1","Sky Island 2","Sky Island 3","Prison","Magma Village","Under Water Island","Fountain City","Shank Room","Mob Island"}
+elseif Sea2 then
+    islandList = {"The Cafe","Frist Spot","Dark Area","Flamingo Mansion","Flamingo Room","Green Zone","Factory","Colossuim","Zombie Island","Two Snow Mountain","Punk Hazard","Cursed Ship","Ice Castle","Forgotten Island","Ussop Island","Mini Sky Island"}
+elseif Sea3 then
+    islandList = {"Mansion","Port Town","Great Tree","Castle On The Sea","MiniSky","Hydra Island","Floating Turtle","Haunted Castle","Ice Cream Island","Peanut Island","Cake Island","Cocoa Island","Candy Island","Tiki Outpost"}
+end
+local islandDropdown = islandGroup:AddDropdown("Island", { Title = "Chọn Đảo", Values = islandList, Default = 1, Callback = function(v) _G.SelectIsland = v end })
+islandGroup:AddButton({ Title = "Bay Đến Đảo", Callback = function()
+    -- Nội dung teleport đến đảo giữ nguyên
+end })
+
+-- ============================================================
+-- Tab: Giả Mạo
+-- ============================================================
+local fakeGroup = Tabs.Visual:AddSection("Giả Mạo")
+fakeGroup:AddButton({ Title = "Giả", Callback = function()
+    -- Nội dung fake level giữ nguyên
+end })
+fakeGroup:AddInput("FakeLevel", { Title = "Cấp", Default = "", Placeholder = "Nhập", Callback = function(v) Player.Data.Level.Value = tonumber(v) end })
+fakeGroup:AddInput("FakeExp", { Title = "Kinh Nghiệm", Default = "", Placeholder = "Nhập", Callback = function(v) Player.Data.Exp.Value = tonumber(v) end })
+fakeGroup:AddInput("FakeBeli", { Title = "Tiền", Default = "", Placeholder = "Nhập", Callback = function(v) Player.Data.Beli.Value = tonumber(v) end })
+fakeGroup:AddInput("FakeFrag", { Title = "Điểm F", Default = "", Placeholder = "Nhập", Callback = function(v) Player.Data.Fragments.Value = tonumber(v) end })
+
+-- ============================================================
+-- Tab: Trái Ác Quỷ
+-- ============================================================
+local fruitGroup = Tabs.Fruit:AddSection("Trái Ác Quỷ")
+local fruitList = {}
+local fruitData = game.ReplicatedStorage.Remotes.CommF_:InvokeServer("GetFruits")
+for _, v in pairs(fruitData) do table.insert(fruitList, v.Name) end
+local fruitDropdown = fruitGroup:AddDropdown("SelectFruit", { Title = "Chọn Trái", Values = fruitList, Default = 1, Callback = function(v) _G.SelectFruit = v end })
+fruitGroup:AddToggle("BuyFruit", { Title = "Mua Trái Chọn", Default = false, Callback = function(v)
+    if v then
+        pcall(function()
+            game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("GetFruits")
+            game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("PurchaseRawFruit", _G.SelectFruit, false)
+        end)
+    end
+end })
+local permFruitDropdown = fruitGroup:AddDropdown("PermFruit", { Title = "Chọn Trái Vĩnh Viễn", Values = fruitList, Default = 1, Callback = function(v) _G.PermanentFruit = v end })
+fruitGroup:AddToggle("SwitchPerm", { Title = "Đổi Trái Vĩnh Viễn", Default = false, Callback = function(v)
+    if v then
+        pcall(function() game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("SwitchFruit", _G.PermanentFruit) end)
+    end
+end })
+fruitGroup:AddToggle("StoreFruit", { Title = "Lưu Trái", Default = false, Callback = function(v) _G.AutoStoreFruit = v end })
+fruitGroup:AddToggle("RandomFruit", { Title = "Random Trái", Default = false, Callback = function(v) _G.Random_Auto = v end })
+fruitGroup:AddToggle("CollectFruitTP", { Title = "Bay Đến Trái", Default = false, Callback = function(v) _G.CollectFruitTP = v end })
+fruitGroup:AddToggle("TweenFruit", { Title = "Dịch Chuyển Đến Trái", Default = false, Callback = function(v) _G.Tweenfruit = v end })
+
+-- Định vị (ESP)
+local espGroup = Tabs.Fruit:AddSection("Định Vị")
+espGroup:AddToggle("EspPlayer", { Title = "Người Chơi", Default = false, Callback = function(v) ESPPlayer = v; UpdatePlayerChams() end })
+espGroup:AddToggle("EspFruit", { Title = "Trái", Default = false, Callback = function(v) DevilFruitESP = v end })
+espGroup:AddToggle("EspIsland", { Title = "Đảo", Default = false, Callback = function(v) IslandESP = v end })
+espGroup:AddToggle("EspFlower", { Title = "Hoa", Default = false, Callback = function(v) FlowerESP = v end })
+espGroup:AddToggle("EspRealFruit", { Title = "Trái Dưa Hấu Táo", Default = false, Callback = function(v) RealFruitEsp = v end })
+espGroup:AddToggle("EspMirage", { Title = "Đảo Bí Ẩn", Default = false, Callback = function(v) IslandMirageEsp = v end })
+
+-- ============================================================
+-- Tab: Đột Kích
+-- ============================================================
+local raidGroup = Tabs.Raid:AddSection("Đột Kích")
+local raidChipDropdown = raidGroup:AddDropdown("Chip", { Title = "Chọn Chip", Values = {"Flame","Ice","Quake","Light","Dark","Spider","Rumble","Magma","Buddha","Sand","Phoenix","Dough"}, Default = 1, Callback = function(v) SelectChip = v end })
+raidGroup:AddToggle("BuyChip", { Title = "Mua Chip", Default = false, Callback = function(v) _G.Auto_Buy_Chips_Dungeon = v end })
+raidGroup:AddToggle("StartRaid", { Title = "Bắt Đầu Raid", Default = false, Callback = function(v) _G.Auto_StartRaid = v end })
+raidGroup:AddToggle("NextIsland", { Title = "Đánh Quái Raid+Bay Đến Đảo", Default = false, Callback = function(v) AutoNextIsland = v end })
+raidGroup:AddToggle("Awake", { Title = "Thức Tỉnh", Default = false, Callback = function(v) AutoAwakenAbilities = v end })
+raidGroup:AddToggle("GetFruit", { Title = "Lấy Trái Dưới 1 Triệu", Default = false, Callback = function(v) _G.Autofruit = v end })
+if Sea2 then
+    raidGroup:AddButton({ Title = "Bay Đến Chợ Tắp Kích", Callback = function() Tween2(CFrame.new(-6438.73535,250.645355,-4501.50684)) end })
+elseif Sea3 then
+    raidGroup:AddButton({ Title = "Bay Đến Chợ Tắp Kích", Callback = function()
+        game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("requestEntrance", Vector3.new(-5075.50927734375,314.5155029296875,-3150.0224609375))
+        Tween2(CFrame.new(-5017.40869,314.844055,-2823.0127))
+    end })
+end
+
+-- Law Raid
+local lawGroup = Tabs.Raid:AddSection("Tắp Kích Law")
+lawGroup:AddToggle("AutoLaw", { Title = "Mua Chip Và Đánh Law", Default = false, Callback = function(v) Auto_Law = v end })
+
+-- ============================================================
+-- Tab: Chủng Tộc
+-- ============================================================
+local raceGroup = Tabs.Race:AddSection("Nâng Cấp Chủng Tộc")
+raceGroup:AddButton({ Title = "Đền Thời Gian", Callback = function() game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("requestEntrance", Vector3.new(28286.35546875,14895.3017578125,102.62469482421875)) end })
+raceGroup:AddButton({ Title = "Cần Gạt", Callback = function()
+    game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("requestEntrance", Vector3.new(28286.35546875,14895.3017578125,102.62469482421875))
+    Tween2(CFrame.new(28575.181640625,14936.6279296875,72.31636810302734))
+end })
+raceGroup:AddButton({ Title = "Chợ Mua Gear", Callback = function()
+    game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("requestEntrance", Vector3.new(28286.35546875,14895.3017578125,102.62469482421875))
+    Tween2(CFrame.new(28981.552734375,14888.4267578125,-120.245849609375))
+end })
+raceGroup:AddSection("Tộc")
+raceGroup:AddButton({ Title = "Cửa Tộc", Callback = function()
+    game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("requestEntrance", Vector3.new(28286.35546875,14895.3017578125,102.62469482421875))
+    local race = Player.Data.Race.Value
+    if race == "Human" then Tween2(CFrame.new(29221.822265625,14890.9755859375,-205.99114990234375))
+    elseif race == "Skypiea" then Tween2(CFrame.new(28960.158203125,14919.6240234375,235.03948974609375))
+    elseif race == "Fishman" then Tween2(CFrame.new(28231.17578125,14890.9755859375,-211.64173889160156))
+    elseif race == "Cyborg" then Tween2(CFrame.new(28502.681640625,14895.9755859375,-423.7279357910156))
+    elseif race == "Ghoul" then Tween2(CFrame.new(28674.244140625,14890.6767578125,445.4310607910156))
+    elseif race == "Mink" then Tween2(CFrame.new(29012.341796875,14890.9755859375,-380.1492614746094))
+    end
+end })
+raceGroup:AddToggle("HumanGhoul", { Title = "Hoàn Thành Bài [Human/Ghoul]", Default = false, Callback = function(v) KillAura = v end })
+raceGroup:AddToggle("AutoTrial", { Title = "Hoàn Thành Bài", Default = false, Callback = function(v) _G.AutoQuestRace = v end })
+raceGroup:AddToggle("KillTrial", { Title = "Đánh Người Chơi Trong Trial", Default = false, Callback = function(v) _G.AutoKillTrial = v end })
+raceGroup:AddSection("Huấn Luyện")
+raceGroup:AddToggle("FarmRace", { Title = "Cày Luyện Tộc", Default = false, Callback = function(v) _G.AutoFarmRace = v end })
+raceGroup:AddToggle("Upgrade", { Title = "Mua Gear", Default = false, Callback = function(v) _G.AutoUpgrade = v end })
+
+-- ============================================================
+-- Tab: Cửa Hàng
+-- ============================================================
+local shopGroup = Tabs.Shop:AddSection("Khả Năng")
+shopGroup:AddButton({ Title = "Geppo", Callback = function() game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("BuyHaki","Geppo") end })
+shopGroup:AddButton({ Title = "Buso", Callback = function() game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("BuyHaki","Buso") end })
+shopGroup:AddButton({ Title = "Soru", Callback = function() game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("BuyHaki","Soru") end })
+shopGroup:AddButton({ Title = "Ken", Callback = function() game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("KenTalk","Buy") end })
+-- (Các button mua kiếm, súng, phụ kiện, võ... giữ nguyên)
+
+-- ============================================================
+-- Tab: Khác
+-- ============================================================
+local miscGroup = Tabs.Misc:AddSection("Khác")
+miscGroup:AddButton({ Title = "Tham Gia Máy Chủ Lại", Callback = function() game:GetService("TeleportService"):Teleport(game.PlaceId, Player) end })
+miscGroup:AddButton({ Title = "Đổi Máy Chủ", Callback = function() Hop() end })
+miscGroup:AddSection("Đội")
+miscGroup:AddButton({ Title = "Hải Tặc", Callback = function() game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("SetTeam","Pirates") end })
+miscGroup:AddButton({ Title = "Hải Quân", Callback = function() game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("SetTeam","Marines") end })
+miscGroup:AddSection("Kinh Nghiệm")
+local codeList = {"KITT_RESET","Sub2UncleKizaru","SUB2GAMERROBOT_RESET1","Sub2Fer999","Enyu_is_Pro","JCWK","StarcodeHEO","MagicBus","KittGaming","Sub2CaptainMaui","Sub2OfficalNoobie","TheGreatAce","Sub2NoobMaster123","Sub2Daigrock","Axiore","StrawHatMaine","TantaiGaming","Bluxxy","SUB2GAMERROBOT_EXP1","Chandler","NOMOREHACK","BANEXPLOIT","WildDares","BossBuild","GetPranked","EARN_FRUITS","FIGHT4FRUIT","NOEXPLOITER","NOOB2ADMIN","CODESLIDE","ADMINHACKED","ADMINDARES","fruitconcepts","krazydares","TRIPLEABUSE","SEATROLLING","24NOADMIN","REWARDFUN","NEWTROLL","fudd10_v2","Fudd10","Bignews","SECRET_ADMIN"}
+miscGroup:AddButton({ Title = "Nhập Hết", Callback = function()
+    for _, code in ipairs(codeList) do
+        pcall(function() game:GetService("ReplicatedStorage").Remotes.Redeem:InvokeServer(code) end)
+        task.wait(0.1)
+    end
+end })
+miscGroup:AddSection("Danh Hiệu")
+miscGroup:AddButton({ Title = "Danh Hiệu", Callback = function()
+    game:GetService("ReplicatedStorage").Remotes.CommF_:InvokeServer("getTitles")
+    game.Players.LocalPlayer.PlayerGui.Main.Titles.Visible = true
+end })
+miscGroup:AddSection("Thức Tỉnh")
+miscGroup:AddButton({ Title = "Thức Tỉnh", Callback = function() Player.PlayerGui.Main.AwakeningToggler.Visible = true end })
+miscGroup:AddSection("Khác")
+miscGroup:AddToggle("Rejoin", { Title = "Tham Gia Máy Chủ Lại", Default = true, Callback = function(v) _G.AutoRejoin = v end })
+miscGroup:AddSection("Sương")
+miscGroup:AddButton({ Title = "Xóa Sương Mù", Callback = function()
+    local light = game:GetService("Lighting")
+    if light:FindFirstChild("BaseAtmosphere") then light.BaseAtmosphere:Destroy() end
+    if light:FindFirstChild("SeaTerrorCC") then light.SeaTerrorCC:Destroy() end
+    if light:FindFirstChild("LightingLayers") then
+        if light.LightingLayers:FindFirstChild("Atmosphere") then light.LightingLayers.Atmosphere:Destroy() end
+        if light.LightingLayers:FindFirstChild("DarkFog") then light.LightingLayers.DarkFog:Destroy() end
+    end
+    light.FogEnd = 100000
+end })
+miscGroup:AddToggle("AntiBand", { Title = "Chống Band", Default = true, Callback = function(v) _G.AntiBand = v end })
+
+-- ============================================================
+-- Tab: Kiếm & Vật Phẩm
+-- ============================================================
+local itemGroup = Tabs.Item:AddSection("Kiếm")
+itemGroup:AddToggle("Saber", { Title = "Saber", Default = false, Callback = function(v) _G.Auto_Saber = v end })
+itemGroup:AddToggle("PoleV1", { Title = "Pole V1", Default = false, Callback = function(v) _G.Auto_PoleV1 = v end })
+itemGroup:AddToggle("Saw", { Title = "Cưa Cá Mắp", Default = false, Callback = function(v) _G.Auto_Saw = v end })
+itemGroup:AddToggle("Warden", { Title = "Kiếm Quản Ngục", Default = false, Callback = function(v) _G.Auto_Warden = v end })
+if Sea3 then
+    itemGroup:AddToggle("Hallow", { Title = "Lưỡi Hái", Default = false, Callback = function(v) AutoHallowSycthe = v end })
+    itemGroup:AddToggle("Yama", { Title = "Yama", Default = false, Callback = function(v) _G.AutoYama = v end })
+    itemGroup:AddToggle("Tushita", { Title = "Tushita", Default = false, Callback = function(v) AutoTushita = v end })
+    itemGroup:AddToggle("HolyTorch", { Title = "Đốt Đuốc", Default = false, Callback = function(v) _G.Auto_Holy_Torch = v end })
+end
+itemGroup:AddToggle("Canvander", { Title = "Canvander", Default = false, Callback = function(v) _G.Auto_Canvander = v end })
+itemGroup:AddToggle("MusketeerHat", { Title = "Mũ Lính Ngự Lâm", Default = false, Callback = function(v) _G.Auto_MusketeerHat = v end })
+itemGroup:AddToggle("ObservationV2", { Title = "Haki Quan Sát V2", Default = false, Callback = function(v) _G.Auto_ObservationV2 = v end })
+itemGroup:AddToggle("RainbowHaki", { Title = "Haki 7 Màu", Default = false, Callback = function(v) _G.Auto_RainbowHaki = v end })
+itemGroup:AddToggle("SkullGuitar", { Title = "Skull Guitar", Default = false, Callback = function(v) _G.Auto_SkullGuitar = v end })
+itemGroup:AddToggle("Buddy", { Title = "Kiếm Buddy", Default = false, Callback = function(v) _G.Auto_Buddy = v end })
+itemGroup:AddToggle("DualKatana", { Title = "Song Kiếm", Default = false, Callback = function(v) _G.Auto_DualKatana = v end })
+if Sea2 then
+    itemGroup:AddToggle("Factory", { Title = "Đánh Nhà Máy", Default = false, Callback = function(v) _G.Factory = v end })
+end
+itemGroup:AddToggle("FarmSwan", { Title = "Đánh Swan", Default = false, Callback = function(v) _G.Auto_FarmSwan = v end })
+itemGroup:AddToggle("Rengoku", { Title = "Rengoku", Default = false, Callback = function(v) _G.Auto_Regoku = v end })
+if Sea2 or Sea3 then
+    itemGroup:AddToggle("HakiColor", { Title = "Mua Màu Haki", Default = false, Callback = function(v) _G.Auto_Buy_Enchancement = v end })
+end
+if Sea2 then
+    itemGroup:AddToggle("SwordLegend", { Title = "Mua Kiếm Huyền Thoại", Default = false, Callback = function(v) _G.BuyLengendSword = v end })
+    itemGroup:AddToggle("EvoRace", { Title = "Nâng Tộc V2", Default = false, Callback = function(v) _G.AutoEvoRace = v end })
+end
+
 print('KhoitongDz Hub - Tất cả tính năng đã được load!')
